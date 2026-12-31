@@ -1,0 +1,293 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'japanarman01@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll([
+        'storeName', 'tagline', 'themePreset', 'announcementEnabled', 'announcementText',
+        'heroTitle', 'heroHighlight', 'heroSubtitle', 'heroCtaText', 'heroSecondaryText',
+        'heroImageUrl', 'statOrdersLabel', 'statDeliveryLabel', 'statTrustLabel',
+        'deliveryHours', 'whatsappNumber', 'facebookUrl', 'supportEmail', 'footerDisclaimer',
+        'bkashEnabled', 'bkashNumber', 'bkashType',
+        'nagadEnabled', 'nagadNumber', 'nagadType',
+        'rocketEnabled', 'rocketNumber', 'rocketType',
+        'binanceEnabled', 'binanceId', 'showReviews', 'showFaq', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'storeName', 'tagline', 'themePreset', 'announcementEnabled', 'announcementText',
+        'heroTitle', 'heroHighlight', 'heroSubtitle', 'heroCtaText', 'heroSecondaryText',
+        'heroImageUrl', 'statOrdersLabel', 'statDeliveryLabel', 'statTrustLabel',
+        'deliveryHours', 'whatsappNumber', 'facebookUrl', 'supportEmail', 'footerDisclaimer',
+        'bkashEnabled', 'bkashNumber', 'bkashType',
+        'nagadEnabled', 'nagadNumber', 'nagadType',
+        'rocketEnabled', 'rocketNumber', 'rocketType',
+        'binanceEnabled', 'binanceId', 'showReviews', 'showFaq', 'updatedAt'
+      ]) &&
+      data.storeName is string && data.storeName.size() >= 2 && data.storeName.size() <= 60 &&
+      data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 120 &&
+      data.themePreset in ['emerald', 'gold', 'cobalt', 'crimson'] &&
+      data.announcementEnabled is bool &&
+      data.announcementText is string && data.announcementText.size() <= 180 &&
+      data.heroTitle is string && data.heroTitle.size() >= 2 && data.heroTitle.size() <= 120 &&
+      data.heroHighlight is string && data.heroHighlight.size() <= 100 &&
+      data.heroSubtitle is string && data.heroSubtitle.size() <= 320 &&
+      data.heroCtaText is string && data.heroCtaText.size() >= 1 && data.heroCtaText.size() <= 50 &&
+      data.heroSecondaryText is string && data.heroSecondaryText.size() <= 50 &&
+      data.heroImageUrl is string && data.heroImageUrl.size() <= 500 &&
+      data.statOrdersLabel is string && data.statOrdersLabel.size() <= 30 &&
+      data.statDeliveryLabel is string && data.statDeliveryLabel.size() <= 30 &&
+      data.statTrustLabel is string && data.statTrustLabel.size() <= 30 &&
+      data.deliveryHours is string && data.deliveryHours.size() <= 160 &&
+      data.whatsappNumber is string && data.whatsappNumber.size() <= 30 &&
+      data.facebookUrl is string && data.facebookUrl.size() <= 250 &&
+      data.supportEmail is string && data.supportEmail.size() <= 120 &&
+      data.footerDisclaimer is string && data.footerDisclaimer.size() <= 320 &&
+      data.bkashEnabled is bool &&
+      data.bkashNumber is string && data.bkashNumber.size() <= 50 &&
+      data.bkashType is string && data.bkashType.size() <= 30 &&
+      data.nagadEnabled is bool &&
+      data.nagadNumber is string && data.nagadNumber.size() <= 50 &&
+      data.nagadType is string && data.nagadType.size() <= 30 &&
+      data.rocketEnabled is bool &&
+      data.rocketNumber is string && data.rocketNumber.size() <= 50 &&
+      data.rocketType is string && data.rocketType.size() <= 30 &&
+      data.binanceEnabled is bool &&
+      data.binanceId is string && data.binanceId.size() <= 80 &&
+      data.showReviews is bool &&
+      data.showFaq is bool &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+        'title', 'coins', 'bonusCoins', 'price', 'originalPrice',
+        'category', 'badge', 'image', 'popular', 'inStock',
+        'sortOrder', 'description', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'title', 'coins', 'bonusCoins', 'price', 'originalPrice',
+        'category', 'badge', 'image', 'popular', 'inStock',
+        'sortOrder', 'description', 'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+      data.coins is number && data.coins >= 0 && data.coins <= 1000000 &&
+      data.bonusCoins is number && data.bonusCoins >= 0 && data.bonusCoins <= 500000 &&
+      data.price is number && data.price > 0 && data.price <= 500000 &&
+      data.originalPrice is number && data.originalPrice >= 0 && data.originalPrice <= 500000 &&
+      data.category in ['coins', 'matchpass', 'special', 'account', 'starter', 'webcoin'] &&
+      data.badge is string && data.badge.size() <= 40 &&
+      data.image is string && data.image.size() <= 500 &&
+      data.popular is bool &&
+      data.inStock is bool &&
+      data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+      data.description is string && data.description.size() <= 240 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+        'orderId', 'userId', 'packageId', 'packageTitle', 'price',
+        'loginMethod', 'accountIdentifier', 'inGameName', 'phone',
+        'paymentMethod', 'senderNumber', 'trxId', 'status', 'adminNote',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'orderId', 'userId', 'packageId', 'packageTitle', 'price',
+        'loginMethod', 'accountIdentifier', 'inGameName', 'phone',
+        'paymentMethod', 'senderNumber', 'trxId', 'status', 'adminNote',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.orderId is string && data.orderId.size() >= 4 && data.orderId.size() <= 40 && data.orderId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+      data.packageId is string && data.packageId.size() >= 1 && data.packageId.size() <= 128 && data.packageId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.packageTitle is string && data.packageTitle.size() >= 2 && data.packageTitle.size() <= 100 &&
+      data.price is number && data.price > 0 && data.price <= 500000 &&
+      data.loginMethod in ['konami', 'google', 'apple', 'userid'] &&
+      data.accountIdentifier is string && data.accountIdentifier.size() >= 2 && data.accountIdentifier.size() <= 120 &&
+      data.inGameName is string && data.inGameName.size() <= 80 &&
+      data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 30 &&
+      data.paymentMethod in ['bkash', 'nagad', 'rocket', 'binance'] &&
+      data.senderNumber is string && data.senderNumber.size() >= 4 && data.senderNumber.size() <= 40 &&
+      data.trxId is string && data.trxId.size() >= 4 && data.trxId.size() <= 40 &&
+      data.status in ['pending', 'processing', 'completed', 'cancelled'] &&
+      data.adminNote is string && data.adminNote.size() <= 240 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidOrderStatus(data) {
+      return data.keys().hasAll([
+        'orderId', 'userId', 'packageTitle', 'price',
+        'paymentMethod', 'status', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'orderId', 'userId', 'packageTitle', 'price',
+        'paymentMethod', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.orderId is string && data.orderId.size() >= 4 && data.orderId.size() <= 40 && data.orderId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+      data.packageTitle is string && data.packageTitle.size() >= 2 && data.packageTitle.size() <= 100 &&
+      data.price is number && data.price > 0 && data.price <= 500000 &&
+      data.paymentMethod in ['bkash', 'nagad', 'rocket', 'binance'] &&
+      data.status in ['pending', 'processing', 'completed', 'cancelled'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+        'authorUid', 'name', 'rating', 'comment', 'packageName',
+        'dateLabel', 'verified', 'approved', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'authorUid', 'name', 'rating', 'comment', 'packageName',
+        'dateLabel', 'verified', 'approved', 'createdAt'
+      ]) &&
+      data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 60 &&
+      data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+      data.comment is string && data.comment.size() >= 4 && data.comment.size() <= 400 &&
+      data.packageName is string && data.packageName.size() <= 80 &&
+      data.dateLabel is string && data.dateLabel.size() <= 40 &&
+      data.verified is bool &&
+      data.approved is bool &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidFaq(data) {
+      return data.keys().hasAll(['question', 'answer', 'sortOrder', 'createdAt']) &&
+      data.keys().hasOnly(['question', 'answer', 'sortOrder', 'createdAt']) &&
+      data.question is string && data.question.size() >= 4 && data.question.size() <= 180 &&
+      data.answer is string && data.answer.size() >= 4 && data.answer.size() <= 600 &&
+      data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+      data.createdAt is timestamp;
+    }
+
+    match /storeSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(settingId) && isValidStoreSettings(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(settingId) && isValidStoreSettings(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'coins', 'bonusCoins', 'price', 'originalPrice',
+          'category', 'badge', 'image', 'popular', 'inStock',
+          'sortOrder', 'description', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().orderId == orderId &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().adminNote == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/products/$(incoming().packageId)) &&
+        existsAfter(/databases/$(database)/documents/orderStatus/$(orderId));
+      allow update: if isVerified() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().orderId == existing().orderId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt'])) ||
+          (existing().userId == request.auth.uid && existing().status == 'pending' && incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    match /orderStatus/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(orderId) && isValidOrderStatus(incoming()) &&
+        incoming().orderId == orderId &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/orders/$(orderId));
+      allow update: if isVerified() && isValidId(orderId) && isValidOrderStatus(incoming()) &&
+        incoming().orderId == existing().orderId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (existing().userId == request.auth.uid && existing().status == 'pending' && incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (existing().approved == true || isAdmin());
+      allow list: if resource.data.approved == true || isAdmin();
+      allow create: if isVerified() && isValidId(reviewId) && isValidReview(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        (incoming().approved == false || isAdmin()) &&
+        (incoming().verified == false || isAdmin());
+      allow update: if isAdmin() && isValidId(reviewId) && isValidReview(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'rating', 'comment', 'packageName', 'dateLabel', 'verified', 'approved'
+        ]);
+      allow delete: if isAdmin() && isValidId(reviewId);
+    }
+
+    match /faqs/{faqId} {
+      allow get: if isValidId(faqId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(faqId) && isValidFaq(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(faqId) && isValidFaq(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['question', 'answer', 'sortOrder']);
+      allow delete: if isAdmin() && isValidId(faqId);
+    }
+
+    match /admins/{uid} {
+      allow get: if isAdmin() && isValidId(uid);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

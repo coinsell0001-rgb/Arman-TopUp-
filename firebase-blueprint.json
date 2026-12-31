@@ -1,0 +1,260 @@
+{
+  "entities": {
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Global storefront branding, hero content, theme preset, announcement bar, payment numbers, and social links managed by admin.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "tagline": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "themePreset": { "type": "string", "enum": ["emerald", "gold", "cobalt", "crimson"] },
+        "announcementEnabled": { "type": "boolean" },
+        "announcementText": { "type": "string", "maxLength": 180 },
+        "heroTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "heroHighlight": { "type": "string", "maxLength": 100 },
+        "heroSubtitle": { "type": "string", "maxLength": 320 },
+        "heroCtaText": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "heroSecondaryText": { "type": "string", "maxLength": 50 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "statOrdersLabel": { "type": "string", "maxLength": 30 },
+        "statDeliveryLabel": { "type": "string", "maxLength": 30 },
+        "statTrustLabel": { "type": "string", "maxLength": 30 },
+        "deliveryHours": { "type": "string", "maxLength": 160 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "facebookUrl": { "type": "string", "maxLength": 250 },
+        "supportEmail": { "type": "string", "maxLength": 120 },
+        "footerDisclaimer": { "type": "string", "maxLength": 320 },
+        "bkashEnabled": { "type": "boolean" },
+        "bkashNumber": { "type": "string", "maxLength": 50 },
+        "bkashType": { "type": "string", "maxLength": 30 },
+        "nagadEnabled": { "type": "boolean" },
+        "nagadNumber": { "type": "string", "maxLength": 50 },
+        "nagadType": { "type": "string", "maxLength": 30 },
+        "rocketEnabled": { "type": "boolean" },
+        "rocketNumber": { "type": "string", "maxLength": 50 },
+        "rocketType": { "type": "string", "maxLength": 30 },
+        "binanceEnabled": { "type": "boolean" },
+        "binanceId": { "type": "string", "maxLength": 80 },
+        "showReviews": { "type": "boolean" },
+        "showFaq": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "storeName",
+        "tagline",
+        "themePreset",
+        "announcementEnabled",
+        "announcementText",
+        "heroTitle",
+        "heroHighlight",
+        "heroSubtitle",
+        "heroCtaText",
+        "heroSecondaryText",
+        "heroImageUrl",
+        "statOrdersLabel",
+        "statDeliveryLabel",
+        "statTrustLabel",
+        "deliveryHours",
+        "whatsappNumber",
+        "facebookUrl",
+        "supportEmail",
+        "footerDisclaimer",
+        "bkashEnabled",
+        "bkashNumber",
+        "bkashType",
+        "nagadEnabled",
+        "nagadNumber",
+        "nagadType",
+        "rocketEnabled",
+        "rocketNumber",
+        "rocketType",
+        "binanceEnabled",
+        "binanceId",
+        "showReviews",
+        "showFaq",
+        "updatedAt"
+      ]
+    },
+    "CoinPackage": {
+      "title": "CoinPackage",
+      "description": "Store catalog product representing an eFootball coin pack, match pass, special bundle, or account.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "coins": { "type": "number" },
+        "bonusCoins": { "type": "number" },
+        "price": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "category": { "type": "string", "enum": ["coins", "matchpass", "special", "account", "starter", "webcoin"] },
+        "badge": { "type": "string", "maxLength": 40 },
+        "image": { "type": "string", "maxLength": 500 },
+        "popular": { "type": "boolean" },
+        "inStock": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "description": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "coins",
+        "bonusCoins",
+        "price",
+        "originalPrice",
+        "category",
+        "badge",
+        "image",
+        "popular",
+        "inStock",
+        "sortOrder",
+        "description",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order record containing contact and payment verification details. Never stores account passwords.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "packageId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "packageTitle": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "price": { "type": "number" },
+        "loginMethod": { "type": "string", "enum": ["konami", "google", "apple", "userid"] },
+        "accountIdentifier": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "inGameName": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "paymentMethod": { "type": "string", "enum": ["bkash", "nagad", "rocket", "binance"] },
+        "senderNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "trxId": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["pending", "processing", "completed", "cancelled"] },
+        "adminNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId",
+        "userId",
+        "packageId",
+        "packageTitle",
+        "price",
+        "loginMethod",
+        "accountIdentifier",
+        "inGameName",
+        "phone",
+        "paymentMethod",
+        "senderNumber",
+        "trxId",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderStatus": {
+      "title": "OrderStatus",
+      "description": "Public non-PII mirror of an order allowing exact order ID status lookup.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "packageTitle": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "price": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["bkash", "nagad", "rocket", "binance"] },
+        "status": { "type": "string", "enum": ["pending", "processing", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId",
+        "userId",
+        "packageTitle",
+        "price",
+        "paymentMethod",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer review entry moderated by admin.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 4, "maxLength": 400 },
+        "packageName": { "type": "string", "maxLength": 80 },
+        "dateLabel": { "type": "string", "maxLength": 40 },
+        "verified": { "type": "boolean" },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorUid",
+        "name",
+        "rating",
+        "comment",
+        "packageName",
+        "dateLabel",
+        "verified",
+        "approved",
+        "createdAt"
+      ]
+    },
+    "FaqItem": {
+      "title": "FaqItem",
+      "description": "Frequently asked question and answer displayed on the storefront.",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "minLength": 4, "maxLength": 180 },
+        "answer": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "answer", "sortOrder", "createdAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Server-managed admin allowlist marker document.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/storeSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Storefront configuration document stored at /storeSettings/main."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/CoinPackage" },
+      "description": "Publicly readable coin packages managed by admin."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Private customer order records accessible only by the owner or admin."
+    },
+    "/orderStatus/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderStatus" },
+      "description": "Non-PII order status mirror readable by exact document ID."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer reviews; only approved reviews are publicly visible."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FaqItem" },
+      "description": "Store FAQ entries managed by admin."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Admin role records."
+    }
+  }
+}

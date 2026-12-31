@@ -1,0 +1,8 @@
+{
+  "name": "Arman TopUp",
+  "description": "Trusted eFootball Coin \u0026 Top-up Store in Bangladesh. Instant delivery with bKash, Nagad \u0026 Rocket.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
